@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign in</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#11131a;--card:#171a23;--card-border:#262a37;--paper:#eeece6;--muted:#8b8f9c;--accent:#6f8bff;--accent-dim:#4f5f9e;--error:#ff6b6b; }
+  *{box-sizing:border-box;}
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--ink);background-image:radial-gradient(circle at 20% 20%,rgba(111,139,255,.08),transparent 40%),radial-gradient(circle at 80% 80%,rgba(111,139,255,.06),transparent 40%);font-family:'Inter',sans-serif;color:var(--paper);padding:24px;}
+  .card{width:100%;max-width:380px;background:var(--card);border:1px solid var(--card-border);border-radius:16px;padding:40px 32px 32px;position:relative;overflow:hidden;}
+  .card::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--accent-dim),var(--accent),var(--accent-dim));}
+  .mark{width:36px;height:36px;border-radius:9px;background:linear-gradient(135deg,var(--accent),var(--accent-dim));margin-bottom:20px;display:flex;align-items:center;justify-content:center;font-family:'Fraunces',serif;font-weight:600;font-size:17px;color:#fff;}
+  h1{font-family:'Fraunces',serif;font-weight:500;font-size:26px;margin:0 0 6px;letter-spacing:-.01em;}
+  .subtitle{color:var(--muted);font-size:14px;margin:0 0 28px;}
+  form{display:flex;flex-direction:column;gap:16px;}
+  .field{display:flex;flex-direction:column;gap:6px;}
+  label{font-size:12.5px;font-weight:500;color:var(--muted);letter-spacing:.01em;}
+  .input-wrap{position:relative;}
+  input{width:100%;background:#0e1017;border:1px solid var(--card-border);border-radius:8px;padding:11px 13px;font-size:14.5px;color:var(--paper);font-family:inherit;outline:none;transition:border-color .15s ease,box-shadow .15s ease;}
+  input::placeholder{color:#565b6b;}
+  input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(111,139,255,.15);}
+  input.invalid{border-color:var(--error);}
+  .toggle-pw{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--muted);font-size:12px;cursor:pointer;padding:4px 6px;margin:0;}
+  .toggle-pw:hover{color:var(--accent);}
+  .error-msg{font-size:12px;color:var(--error);min-height:14px;margin-top:-2px;}
+  .row{display:flex;align-items:center;justify-content:space-between;font-size:13px;margin-top:-4px;}
+  .remember{display:flex;align-items:center;gap:7px;color:var(--muted);}
+  .remember input{width:14px;height:14px;padding:0;accent-color:var(--accent);}
+  a{color:var(--accent);text-decoration:none;}
+  a:hover{text-decoration:underline;}
+  button[type="submit"]{margin-top:6px;background:var(--accent);color:#0e1017;border:none;border-radius:8px;padding:12px;font-size:14.5px;font-weight:600;font-family:inherit;cursor:pointer;transition:background .15s ease,transform .1s ease;}
+  button[type="submit"]:hover{background:#7f99ff;}
+  button[type="submit"]:disabled{opacity:.6;cursor:not-allowed;}
+  .divider{display:flex;align-items:center;gap:12px;margin:22px 0;color:var(--muted);font-size:12px;}
+  .divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--card-border);}
+  .footer-text{text-align:center;font-size:13.5px;color:var(--muted);margin:0;}
+  .status-msg{text-align:center;font-size:13px;margin:0 0 4px;min-height:16px;}
+  .status-msg.success{color:#6fd08c;}
+  .status-msg.error{color:var(--error);}
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="mark">A</div>
+    <h1>Welcome back</h1>
+    <p class="subtitle">Sign in to continue to your account</p>
+    <p class="status-msg" id="statusMsg"></p>
+    <form id="loginForm" novalidate>
+      <div class="field">
+        <label for="email">Email</label>
+        <div class="input-wrap">
+          <input type="email" id="email" placeholder="you@example.com" autocomplete="email">
+        </div>
+        <span class="error-msg" id="emailError"></span>
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <div class="input-wrap">
+          <input type="password" id="password" placeholder="Enter your password" autocomplete="current-password">
+          <button type="button" class="toggle-pw" id="togglePw">Show</button>
+        </div>
+        <span class="error-msg" id="passwordError"></span>
+      </div>
+      <div class="row">
+        <label class="remember"><input type="checkbox" id="remember"> Remember me</label>
+        <a href="#">Forgot password?</a>
+      </div>
+      <button type="submit" id="submitBtn">Sign in</button>
+    </form>
+    <div class="divider">OR</div>
+    <!-- FIXED: Pointed to register.html instead of placeholder # -->
+    <p class="footer-text">Don't have an account? <a href="/register.html">Create one</a></p>
+  </div>
+<script>
+  // AUTO-DETECTS: works on Render, local PC, mobile on same WiFi
+  const API_BASE = window.location.origin;
+
+  const form = document.getElementById('loginForm');
+  const emailInput = document.getElementById('email');
+  const passwordInput = document.getElementById('password');
+  const emailError = document.getElementById('emailError');
+  const passwordError = document.getElementById('passwordError');
+  const statusMsg = document.getElementById('statusMsg');
+  const submitBtn = document.getElementById('submitBtn');
+  const togglePw = document.getElementById('togglePw');
+
+  togglePw.addEventListener('click', () => {
+    const isPw = passwordInput.type === 'password';
+    passwordInput.type = isPw ? 'text' : 'password';
+    togglePw.textContent = isPw ? 'Hide' : 'Show';
+  });
+
+  function validateEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
+  function setError(input, el, msg) { input.classList.toggle('invalid', !!msg); el.textContent = msg || ''; }
+
+  emailInput.addEventListener('input', () => {
+    setError(emailInput, emailError, emailInput.value && !validateEmail(emailInput.value) ? 'Enter a valid email address' : '');
+  });
+  passwordInput.addEventListener('input', () => {
+    setError(passwordInput, passwordError, passwordInput.value && passwordInput.value.length < 6 ? 'Must be at least 6 characters' : '');
+  });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    statusMsg.textContent = ''; 
+    statusMsg.className = 'status-msg';
+    
+    let hasError = false;
+    if (!validateEmail(emailInput.value)) { setError(emailInput, emailError, 'Enter a valid email address'); hasError = true; }
+    if (passwordInput.value.length < 6) { setError(passwordInput, passwordError, 'Must be at least 6 characters'); hasError = true; }
+    if (hasError) return;
+
+    submitBtn.disabled = true; 
+    submitBtn.textContent = 'Signing in...';
+
+    try {
+      const res = await fetch(`${API_BASE}/api/login`, {
+        method: 'POST', 
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ 
+          email: emailInput.value.trim(), 
+          password: passwordInput.value, 
+          remember: document.getElementById('remember').checked 
+        })
+      });
+      
+      const result = await res.json();
+      if (!res.ok) { 
+        statusMsg.textContent = result.error || 'Something went wrong'; 
+        statusMsg.classList.add('error'); 
+      } else {
+        statusMsg.textContent = result.message; 
+        statusMsg.classList.add('success');
+        localStorage.setItem('authToken', result.token);
+        localStorage.setItem('userEmail', result.email);
+        setTimeout(() => window.location.href = '/products.html', 600);
+      }
+    } catch (err) {
+      statusMsg.textContent = 'Could not reach the server.'; 
+      statusMsg.classList.add('error');
+    }
+    submitBtn.disabled = false; 
+    submitBtn.textContent = 'Sign in';
+  });
+</script>
+</body>
+</html>
